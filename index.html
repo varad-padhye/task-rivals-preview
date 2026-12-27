@@ -44,8 +44,8 @@
 </head>
 <body>
 <h1>Task Rivals</h1>
-<div class="note" id="preview" style="margin:0 0 1rem"><p style="flex-basis:100%"><strong>Preview with made-up tasks.</strong> Buttons and typing work here and stay in this tab. The voice referee needs the full version. <a href="https://github.com/varad-padhye">Contact Varad Padhye</a> for details or a live demo.</p>
-<a href="#me=Aarav">See Aarav's side</a><a href="#me=Rohan">See Rohan's side</a></div>
+<div class="note" id="preview" style="margin:0 0 1rem"><p style="flex-basis:100%"><strong>Preview with made-up tasks.</strong> Buttons and typing work here and stay in this tab. Press Start talking to watch an example call. <a href="https://github.com/varad-padhye">Contact Varad Padhye</a> for details or a live voice demo.</p>
+<a href="#about" onclick="event.preventDefault(); document.getElementById('about').scrollIntoView()">About the project</a><a href="#me=Aarav">See Aarav's side</a><a href="#me=Rohan">See Rohan's side</a></div>
 
 <form id="join" hidden>
   <p id="joinText"></p>
@@ -95,9 +95,27 @@
   </details>
 </main>
 
+<section id="about" style="margin-top:3rem;border-top:1px solid var(--line)">
+<style>#about h3 { font-size: 1rem; margin: 1.5rem 0 .25rem; } #about p { margin: 0; max-width: 42rem; } #about li { padding: .7rem 0; } #about ol { padding-left: 1.2rem; } #about ol li { border: 0; padding: .25rem 0; }</style>
+<h2>A voice agent that helps you finish what you promise</h2>
+<p>To-do apps let you tick a box. Task Rivals listens to your promise, pushes back if it's unrealistic, asks about the work before giving points, and lets a friend compete with you.</p>
+<div class="cols">
+<div><h3>What happens in a call</h3>
+<ol><li>You speak in English, Hindi or a mix.</li><li>The agent works out the task, amount, deadline and effort.</li><li>It reads them back and waits for your yes.</li><li>It takes the action itself: saves a task, finishes one or sends a challenge.</li><li>When you say "done", it asks a question about the work.</li></ol></div>
+<div><h3>What makes it an agent</h3>
+<p>It doesn't only chat. It knows your tasks and scores, decides what to ask, and calls real functions in the app. The app checks every action and works out the points in code, so the AI can't invent a score.</p>
+<h3>Built with</h3><p>Gemini Live for voice, Python and FastAPI for the server, SQLite for storage, and plain HTML and JavaScript for this page.</p></div>
+<div><h3>Working in the full version</h3>
+<ul><li>Adding and finishing tasks by voice</li><li>Questions that check the work, with a second try</li><li>Private tasks and friend confirmation</li><li>Challenges and a live scoreboard</li></ul></div>
+<div><h3>Ideas for the future, not built yet</h3>
+<ul><li><strong>Claude integration:</strong> ask Claude to add a task or plan your day from your open ones.</li><li><strong>Desktop assistant:</strong> press a shortcut and speak, without opening a browser.</li><li><strong>Personal coach:</strong> a weekly review of what you finish, what you miss and how to plan better.</li><li><strong>Calendar and reminders:</strong> find free time and get a nudge before a deadline.</li><li><strong>Team rooms:</strong> study groups and project teams instead of two friends.</li></ul></div>
+</div>
+<h3>Want to know more?</h3><p><a href="https://github.com/varad-padhye">Contact Varad Padhye</a> for details, a live voice demo or to share an idea.</p>
+</section>
+
 <script>
 {
-  const { names, built, tasks, challenges } = {"names": ["Aarav", "Rohan"], "built": "2026-12-27T16:46:38", "tasks": [{"id": 1, "title": "DSA graphs", "amount": "6 questions", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-26T20:46:38", "status": "done", "finished_at": "2026-12-26T18:46:38", "question": "Why does BFS need a queue?", "answer": "It visits nodes level by level, so the first one in must come out first.", "who": "Aarav"}, {"id": 2, "title": "Probability notes", "amount": "2 chapters", "effort": 2, "check_by": "question", "shared": 1, "deadline": "2026-12-25T20:46:38", "status": "done", "finished_at": "2026-12-26T00:46:38", "question": "What does Bayes' theorem update?", "answer": "The prior, using new evidence.", "who": "Aarav"}, {"id": 3, "title": "Gym", "amount": "1 session", "effort": 1, "check_by": "friend", "shared": 1, "deadline": "2026-12-26T10:46:38", "status": "done", "finished_at": "2026-12-26T09:46:38", "question": null, "answer": null, "who": "Aarav"}, {"id": 4, "title": "Resume project section", "amount": "1 page", "effort": 2, "check_by": "question", "shared": 0, "deadline": "2026-12-27T10:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 5, "title": "Revise BFS shortest paths", "amount": "1 topic", "effort": 1, "check_by": "question", "shared": 1, "deadline": "2026-12-27T21:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 6, "title": "Transformer paper", "amount": "1 paper", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-28T20:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 7, "title": "SQL joins", "amount": "10 queries", "effort": 2, "check_by": "question", "shared": 1, "deadline": "2026-12-26T15:46:38", "status": "done", "finished_at": "2026-12-26T14:46:38", "question": "When do you use a left join?", "answer": "To keep left rows even without a match.", "who": "Rohan"}, {"id": 8, "title": "Operating systems", "amount": "3 lectures", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-27T06:46:38", "status": "done", "finished_at": "2026-12-27T04:46:38", "question": "What causes a deadlock?", "answer": "Circular waiting for resources that are held.", "who": "Rohan"}, {"id": 9, "title": "Mock test", "amount": "1 test", "effort": 2, "check_by": "question", "shared": 0, "deadline": "2026-12-25T14:46:38", "status": "done", "finished_at": "2026-12-25T13:46:38", "question": "Which section was weakest?", "answer": "Permutations.", "who": "Rohan"}, {"id": 10, "title": "Morning run", "amount": "3 km", "effort": 1, "check_by": "friend", "shared": 1, "deadline": "2026-12-27T18:46:38", "status": "waiting", "finished_at": "2026-12-27T15:46:38", "question": null, "answer": null, "who": "Rohan"}, {"id": 11, "title": "Assignment 4", "amount": "5 problems", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-28T01:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Rohan"}], "challenges": [{"id": 1, "text": "I'll finish Assignment 4 before you finish that transformer paper!", "to": "Aarav"}]};
+  const { names, built, tasks, challenges } = {"names": ["Aarav", "Rohan"], "built": "2026-12-27T16:51:48", "tasks": [{"id": 1, "title": "DSA graphs", "amount": "6 questions", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-26T20:51:48", "status": "done", "finished_at": "2026-12-26T18:51:48", "question": "Why does BFS need a queue?", "answer": "It visits nodes level by level, so the first one in must come out first.", "who": "Aarav"}, {"id": 2, "title": "Probability notes", "amount": "2 chapters", "effort": 2, "check_by": "question", "shared": 1, "deadline": "2026-12-25T20:51:48", "status": "done", "finished_at": "2026-12-26T00:51:48", "question": "What does Bayes' theorem update?", "answer": "The prior, using new evidence.", "who": "Aarav"}, {"id": 3, "title": "Gym", "amount": "1 session", "effort": 1, "check_by": "friend", "shared": 1, "deadline": "2026-12-26T10:51:48", "status": "done", "finished_at": "2026-12-26T09:51:48", "question": null, "answer": null, "who": "Aarav"}, {"id": 4, "title": "Resume project section", "amount": "1 page", "effort": 2, "check_by": "question", "shared": 0, "deadline": "2026-12-27T10:51:48", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 5, "title": "Revise BFS shortest paths", "amount": "1 topic", "effort": 1, "check_by": "question", "shared": 1, "deadline": "2026-12-27T21:51:48", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 6, "title": "Transformer paper", "amount": "1 paper", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-28T20:51:48", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 7, "title": "SQL joins", "amount": "10 queries", "effort": 2, "check_by": "question", "shared": 1, "deadline": "2026-12-26T15:51:48", "status": "done", "finished_at": "2026-12-26T14:51:48", "question": "When do you use a left join?", "answer": "To keep left rows even without a match.", "who": "Rohan"}, {"id": 8, "title": "Operating systems", "amount": "3 lectures", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-27T06:51:48", "status": "done", "finished_at": "2026-12-27T04:51:48", "question": "What causes a deadlock?", "answer": "Circular waiting for resources that are held.", "who": "Rohan"}, {"id": 9, "title": "Mock test", "amount": "1 test", "effort": 2, "check_by": "question", "shared": 0, "deadline": "2026-12-25T14:51:48", "status": "done", "finished_at": "2026-12-25T13:51:48", "question": "Which section was weakest?", "answer": "Permutations.", "who": "Rohan"}, {"id": 10, "title": "Morning run", "amount": "3 km", "effort": 1, "check_by": "friend", "shared": 1, "deadline": "2026-12-27T18:51:48", "status": "waiting", "finished_at": "2026-12-27T15:51:48", "question": null, "answer": null, "who": "Rohan"}, {"id": 11, "title": "Assignment 4", "amount": "5 problems", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-28T01:51:48", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Rohan"}], "challenges": [{"id": 1, "text": "I'll finish Assignment 4 before you finish that transformer paper!", "to": "Aarav"}]};
   const local = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19), now = () => local(new Date());
   // Keeps the sample fresh: times move forward by the age of this build.
   const age = new Date(now()) - new Date(built), fresh = t => t && local(new Date(+new Date(t) + age));
@@ -371,7 +389,33 @@ async function start() {
 $("talk").onclick = () => ws ? stop("Call ended.") : start();
 </script>
 <script>
-$("talk").onclick = () => $("status").replaceChildren("Voice isn't available in this preview. ", el("a", { href: "https://github.com/varad-padhye", textContent: "Contact Varad Padhye" }), " to try the full version.");
+$("talk").textContent = "Start talking (example)";
+$("status").textContent = "Watch a written example of a voice call.";
+$("talk").onclick = async () => {
+  $("talk").disabled = true;
+  $("log").replaceChildren();
+  line = undefined;
+  setStatus("Playing an example call. Your microphone is off.");
+  const deadline = new Date(Date.now() + 864e5);
+  deadline.setHours(21, 0, 0, 0);
+  const task = { title: "Dynamic programming", amount: "6 questions", deadline: new Date(deadline - deadline.getTimezoneOffset() * 60000).toISOString().slice(0, 16), effort: 3, check_by: "question", shared: false };
+  for (const [who, text] of [
+    ["You", "Kal raat 9 baje tak dynamic programming ke 20 questions khatam karunga."],
+    ["Agent", "Twenty by 9 tomorrow is a lot. You usually finish about six. Want to make it six?"],
+    ["You", "Theek hai, six."],
+    ["Agent", "Six dynamic programming questions by 9 pm tomorrow, effort 3, private. Is that right?"],
+    ["You", "Haan, save kar do."],
+    ["Action", "add_task: Dynamic programming, 6 questions, effort 3"],
+    ["Agent", "Saved. It's worth 30 points if you finish on time. Good luck!"],
+  ]) {
+    if (who === "Action" && !$("mine").textContent.includes(task.title)) await act("/api/tasks", task);
+    addText(who, text);
+    await new Promise(done => setTimeout(done, 1500));
+  }
+  $("status").replaceChildren("Example finished. The task is now in your list. ", el("a", { href: "https://github.com/varad-padhye", textContent: "Contact Varad Padhye" }), " to try it with your own voice.");
+  $("talk").disabled = false;
+  $("talk").textContent = "Play the example again";
+};
 </script>
 </body>
 </html>
