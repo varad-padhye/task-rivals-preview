@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Task Rivals</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#fff, #101114); --ink: light-dark(#14151a, #f1f1f3); --soft: light-dark(#5a5d66, #a9acb5);
+    --line: light-dark(#dcdde2, #2d2f36); --me: light-dark(#1d4ed8, #7ea2ff); --them: light-dark(#c2410c, #ff9a62); --panel: light-dark(#f4f4f6, #1a1c21); }
+  * { box-sizing: border-box; min-width: 0; }
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 62rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; background: var(--bg); color: var(--ink); }
+  h1 { font-size: 1.3rem; margin: 0 0 1rem; } h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+  small, .soft { color: var(--soft); font-size: .9rem; }
+  button { font: inherit; font-weight: 600; min-height: 44px; padding: .5rem 1rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.main { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  button:disabled { opacity: .6; cursor: wait; }
+  input, select { font: inherit; width: 100%; min-height: 44px; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--ink); }
+  input[type=checkbox] { width: 20px; min-height: 20px; }
+  :focus-visible { outline: 3px solid var(--me); outline-offset: 2px; }
+  #board { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border-radius: 1rem; padding: 1.25rem; gap: 0 1rem; }
+  .side:last-child:not(:first-child) { text-align: right; }
+  .points { font-size: clamp(3rem, 14vw, 6rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .mine .points { color: var(--me); } .other .points { color: var(--them); }
+  .side p { margin: 0; }
+  #race { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: .75rem 0 .25rem; background: var(--line); }
+  #race i:first-child { background: var(--me); } #race i:last-child { background: var(--them); }
+  .note { border: 1px solid var(--line); border-radius: .8rem; padding: .8rem 1rem; margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+  .note p { margin: 0; flex: 1 1 16rem; }
+  #talkbox { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.25rem; }
+  #status { margin: 0; flex: 1 1 14rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: .7rem 0; border-top: 1px solid var(--line); }
+  li .top { display: flex; justify-content: space-between; gap: 1rem; }
+  li strong { overflow-wrap: anywhere; } li .tag { white-space: nowrap; font-size: .9rem; font-weight: 600; }
+  .tag.missed, .tag.late { color: light-dark(#b42318, #ff8a80); } .tag.on { color: light-dark(#166534, #6ee7a0); }
+  li p { margin: .1rem 0; } li button { margin-top: .4rem; }
+  form { display: grid; gap: .7rem; max-width: 30rem; } label.row { display: flex; gap: .6rem; align-items: center; }
+  details { margin-top: 1.5rem; } summary { cursor: pointer; font-weight: 600; min-height: 44px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Task Rivals</h1>
+<div class="note" id="preview" style="margin:0 0 1rem"><p style="flex-basis:100%"><strong>Preview with made-up tasks.</strong> Buttons and typing work here and stay in this tab. The voice referee needs the full version. <a href="https://github.com/varad-padhye">Contact Varad Padhye</a> for details or a live demo.</p>
+<a href="#me=Aarav">See Aarav's side</a><a href="#me=Rohan">See Rohan's side</a></div>
+
+<form id="join" hidden>
+  <p id="joinText"></p>
+  <label>Your name <input id="name" required maxlength="30" autocomplete="given-name"></label>
+  <button class="main" id="joinButton"></button>
+  <p id="joinError" role="alert"></p>
+  <div id="sampleBox">
+    <p>Just looking? Open a room filled with made-up tasks.</p>
+    <button type="button" id="sample">See a sample</button>
+    <p id="sampleLinks" hidden></p>
+  </div>
+  <small>This is a trial. Rooms and tasks may be cleared when the server restarts.</small>
+</form>
+
+<main id="game" hidden>
+  <section aria-label="Scoreboard">
+    <div id="board"></div>
+    <div id="race" aria-hidden="true"><i></i><i></i></div>
+    <p id="lead" class="soft"></p>
+  </section>
+  <div id="invite" class="note" hidden><p>Your friend hasn't joined yet. Send them this link:<br><code id="link"></code></p><button id="copy">Copy link</button></div>
+  <div id="notes"></div>
+
+  <div id="talkbox">
+    <button class="main" id="talk">Start talking</button>
+    <p id="status" role="status">Add a task, say you've finished one, or send a challenge.</p>
+  </div>
+  
+  <div id="log" aria-label="Conversation"></div>
+
+  <div class="cols">
+    <section><h2>Your tasks</h2><ul id="mine"></ul></section>
+    <section><h2 id="theirsTitle"></h2><ul id="theirs"></ul></section>
+  </div>
+
+  <details>
+    <summary>Add a task by typing</summary>
+    <form id="add">
+      <label>Task <input id="title" required maxlength="120"></label>
+      <label>How much <input id="amount" required maxlength="120" placeholder="6 questions"></label>
+      <label>Deadline <input id="deadline" type="datetime-local" required></label>
+      <label>Effort <select id="effort"><option value="1">1, small</option><option value="2" selected>2, medium</option><option value="3">3, hard</option></select></label>
+      <label>Checked by <select id="check"><option value="question">A question from the agent</option><option value="friend">My friend (they will see the task)</option></select></label>
+      <label class="row"><input id="shared" type="checkbox"> Let my friend see this task</label>
+      <button>Add task</button>
+    </form>
+  </details>
+</main>
+
+<script>
+{
+  const { names, built, tasks, challenges } = {"names": ["Aarav", "Rohan"], "built": "2026-12-27T16:46:38", "tasks": [{"id": 1, "title": "DSA graphs", "amount": "6 questions", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-26T20:46:38", "status": "done", "finished_at": "2026-12-26T18:46:38", "question": "Why does BFS need a queue?", "answer": "It visits nodes level by level, so the first one in must come out first.", "who": "Aarav"}, {"id": 2, "title": "Probability notes", "amount": "2 chapters", "effort": 2, "check_by": "question", "shared": 1, "deadline": "2026-12-25T20:46:38", "status": "done", "finished_at": "2026-12-26T00:46:38", "question": "What does Bayes' theorem update?", "answer": "The prior, using new evidence.", "who": "Aarav"}, {"id": 3, "title": "Gym", "amount": "1 session", "effort": 1, "check_by": "friend", "shared": 1, "deadline": "2026-12-26T10:46:38", "status": "done", "finished_at": "2026-12-26T09:46:38", "question": null, "answer": null, "who": "Aarav"}, {"id": 4, "title": "Resume project section", "amount": "1 page", "effort": 2, "check_by": "question", "shared": 0, "deadline": "2026-12-27T10:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 5, "title": "Revise BFS shortest paths", "amount": "1 topic", "effort": 1, "check_by": "question", "shared": 1, "deadline": "2026-12-27T21:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 6, "title": "Transformer paper", "amount": "1 paper", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-28T20:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Aarav"}, {"id": 7, "title": "SQL joins", "amount": "10 queries", "effort": 2, "check_by": "question", "shared": 1, "deadline": "2026-12-26T15:46:38", "status": "done", "finished_at": "2026-12-26T14:46:38", "question": "When do you use a left join?", "answer": "To keep left rows even without a match.", "who": "Rohan"}, {"id": 8, "title": "Operating systems", "amount": "3 lectures", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-27T06:46:38", "status": "done", "finished_at": "2026-12-27T04:46:38", "question": "What causes a deadlock?", "answer": "Circular waiting for resources that are held.", "who": "Rohan"}, {"id": 9, "title": "Mock test", "amount": "1 test", "effort": 2, "check_by": "question", "shared": 0, "deadline": "2026-12-25T14:46:38", "status": "done", "finished_at": "2026-12-25T13:46:38", "question": "Which section was weakest?", "answer": "Permutations.", "who": "Rohan"}, {"id": 10, "title": "Morning run", "amount": "3 km", "effort": 1, "check_by": "friend", "shared": 1, "deadline": "2026-12-27T18:46:38", "status": "waiting", "finished_at": "2026-12-27T15:46:38", "question": null, "answer": null, "who": "Rohan"}, {"id": 11, "title": "Assignment 4", "amount": "5 problems", "effort": 3, "check_by": "question", "shared": 1, "deadline": "2026-12-28T01:46:38", "status": "open", "finished_at": null, "question": null, "answer": null, "who": "Rohan"}], "challenges": [{"id": 1, "text": "I'll finish Assignment 4 before you finish that transformer paper!", "to": "Aarav"}]};
+  const local = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19), now = () => local(new Date());
+  // Keeps the sample fresh: times move forward by the age of this build.
+  const age = new Date(now()) - new Date(built), fresh = t => t && local(new Date(+new Date(t) + age));
+  let db;
+  try { db = JSON.parse(sessionStorage.getItem("preview")); } catch {}
+  db ??= { tasks: tasks.map(t => ({ ...t, deadline: fresh(t.deadline), finished_at: fresh(t.finished_at) })), challenges };
+  if (!names.includes(location.hash.slice(4))) history.replaceState(null, "", "#me=" + names[0]);
+  const me = location.hash.slice(4), friend = names.find(n => n !== me);
+  const describe = t => {
+    const onTime = t.finished_at <= t.deadline, done = t.status === "done";
+    return { ...t, points: done ? t.effort * (onTime ? 10 : 5) : 0, state: done ? (onTime ? "on time" : "late") : t.status === "open" && t.deadline < now() ? "missed" : t.status };
+  };
+  const of = who => db.tasks.filter(t => t.who === who).map(describe).sort((a, b) => a.deadline < b.deadline ? -1 : 1);
+  const state = () => {
+    const theirs = of(friend);
+    return { room: "preview", me, friend, mine: of(me), theirs: theirs.filter(t => t.shared), hidden: theirs.filter(t => !t.shared).length,
+      challenges: db.challenges.filter(c => c.to === me),
+      board: names.map(name => { const all = of(name), n = (...s) => all.filter(t => s.includes(t.state)).length;
+        return { name, me: name === me, points: all.reduce((sum, t) => sum + t.points, 0), finished: n("on time", "late"), on_time: n("on time"), missed: n("missed"), open: n("open", "waiting") }; }) };
+  };
+  const change = (path, body) => {
+    const [, kind, id, action] = path.match(/^\/api\/(\w+)(?:\/(\d+)\/(\w+))?$/), task = db.tasks.find(t => t.id == id);
+    if (kind === "challenges") db.challenges = db.challenges.filter(c => c.id != id);
+    else if (action === "finish") Object.assign(task, { status: "waiting", shared: true, finished_at: now() });
+    else if (action === "confirm") Object.assign(task, body.accept ? { status: "done" } : { status: "open", finished_at: null });
+    else {
+      if (body.deadline <= now()) return "The deadline is in the past. Choose a later one.";
+      db.tasks.push({ ...body, id: Date.now(), who: me, status: "open", shared: body.shared || body.check_by === "friend" });
+    }
+    try { sessionStorage.setItem("preview", JSON.stringify(db)); } catch {}
+  };
+  window.fetch = async (path, { body } = {}) => {
+    const detail = body && change(path, JSON.parse(body));
+    return { ok: !detail, status: detail ? 400 : 200, json: async () => detail ? { detail } : body ? {} : state() };
+  };
+}
+</script>
+<script>
+const WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=";
+const WORKLET = `registerProcessor("mic", class extends AudioWorkletProcessor {
+  buf = new Int16Array(2048); n = 0;
+  process([input]) {
+    for (const x of input[0] ?? []) {
+      this.buf[this.n++] = Math.max(-1, Math.min(1, x)) * 32767;
+      if (this.n === this.buf.length) { this.port.postMessage(this.buf.slice()); this.n = 0; }
+    }
+    return true;
+  }
+});`;
+const $ = id => document.getElementById(id);
+const room = new URLSearchParams(location.search).get("room");
+const KEY = "task-rivals";
+// A #me= link opens as that player without saving, so two demo players can sit side by side.
+let me = new URLSearchParams(location.hash.slice(1)).get("me") || (room ? null : localStorage.getItem(KEY));
+let ws, ctx, stream, playAt = 0, playing = new Set(), line, shown;
+
+const setStatus = text => $("status").textContent = text;
+
+// Text always goes in as text, never as HTML, because the friend typed some of it.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+async function api(path, body) {
+  const res = await fetch(path, { method: body ? "POST" : "GET", headers: { "X-Player": me ?? "", "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "Something in that wasn't valid. Check it and try again."), { status: res.status });
+  return data;
+}
+
+async function act(path, body) {
+  try { await api(path, body); await refresh(); return true; } catch (e) { setStatus(e.message); }
+}
+
+/* ---------- Screen ---------- */
+
+const when = iso => new Date(iso).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+function taskRow(t, mine, friend) {
+  const label = { "on time": `+${t.points}`, late: `+${t.points}, late`, missed: "Missed", open: `${t.effort * 10} points`, waiting: "Waiting" }[t.state];
+  const li = el("li", {}, el("div", { className: "top" }, el("strong", { textContent: t.title }), el("span", { className: "tag " + t.state, textContent: label })),
+    el("p", { className: "soft", textContent: `${t.amount}, due ${when(t.deadline)}${mine && !t.shared ? ", private" : ""}` }));
+  if (t.question && t.answer) li.append(el("p", { className: "soft", textContent: `Asked: ${t.question} Answer: ${t.answer}` }));
+  if (mine && t.state === "waiting") li.append(el("p", { className: "soft", textContent: `${friend ?? "Your friend"} needs to confirm this.` }));
+  if (mine && t.state === "missed") li.append(el("p", { className: "soft", textContent: `Finish it now for ${t.effort * 5} points.` }));
+  if (mine && t.status === "open") li.append(el("button", { textContent: `Done, ask ${friend ?? "my friend"} to confirm`, onclick: () => act(`/api/tasks/${t.id}/finish`, {}) }));
+  return li;
+}
+
+function render(s) {
+  $("board").replaceChildren(...[...s.board].sort((a, b) => b.me - a.me).map(b => el("div", { className: "side " + (b.me ? "mine" : "other") },
+    el("p", {}, el("strong", { textContent: b.name + (b.me ? " (you)" : "") })), el("p", { className: "points", textContent: b.points }),
+    el("p", { className: "soft", textContent: `${b.finished} finished, ${b.on_time} on time` }), el("p", { className: "soft", textContent: `${b.open} open, ${b.missed} missed` }))));
+  const mine = s.board.find(b => b.me).points, theirs = s.board.find(b => !b.me)?.points ?? 0, gap = mine - theirs;
+  $("race").children[0].style.flex = mine; $("race").children[1].style.flex = theirs;
+  $("lead").textContent = !s.friend ? "The race starts when your friend joins." : gap > 0 ? `You lead by ${gap} points.` : gap < 0 ? `${s.friend} leads by ${-gap} points.` : "It's a tie.";
+  $("invite").hidden = !!s.friend;
+  $("link").textContent = `${location.origin}/?room=${s.room}`;
+  $("notes").replaceChildren(
+    ...s.challenges.map(c => el("div", { className: "note" }, el("p", {}, el("strong", { textContent: s.friend + " says: " }), c.text),
+      el("button", { textContent: "Got it", onclick: () => act(`/api/challenges/${c.id}/seen`, {}) }))),
+    ...s.theirs.filter(t => t.state === "waiting").map(t => el("div", { className: "note" }, el("p", { textContent: `Did ${s.friend} really finish "${t.title}" (${t.amount})?` }),
+      el("button", { textContent: "Yes, confirm", onclick: () => act(`/api/tasks/${t.id}/confirm`, { accept: true }) }),
+      el("button", { textContent: "Not yet", onclick: () => act(`/api/tasks/${t.id}/confirm`, { accept: false }) }))));
+  const order = { missed: 0, open: 1, waiting: 2 }, sort = list => [...list].sort((a, b) => (order[a.state] ?? 3) - (order[b.state] ?? 3));
+  const empty = text => el("li", { className: "soft", textContent: text });
+  $("mine").replaceChildren(...(s.mine.length ? sort(s.mine).map(t => taskRow(t, true, s.friend)) : [empty("No tasks yet. Press Start talking and say one.")]));
+  $("theirsTitle").textContent = s.friend ? `${s.friend}'s tasks` : "Your friend's tasks";
+  $("theirs").replaceChildren(...sort(s.theirs).map(t => taskRow(t, false)), ...(s.hidden ? [empty(`${s.hidden} private`)] : []), ...(!s.theirs.length && !s.hidden ? [empty("Nothing yet.")] : []));
+}
+
+async function refresh() {
+  const s = await api("/api/state"), text = JSON.stringify(s);
+  if (text !== shown) { shown = text; render(s); }
+}
+
+function showJoin() {
+  $("join").hidden = false; $("game").hidden = true;
+  $("joinText").textContent = room ? "A friend has challenged you. Enter your name to join." : "Say what you'll finish and by when. A voice referee checks your work and keeps score against one friend.";
+  $("sampleBox").hidden = !!room;
+  $("joinButton").textContent = room ? "Join the room" : "Create a room";
+}
+
+async function open() {
+  try { await refresh(); $("join").hidden = true; $("game").hidden = false; }
+  catch (e) { if (e.status === 401) { me = null; showJoin(); } else { $("game").hidden = false; setStatus("Can't reach the server. Check that it's running, then refresh."); } }
+}
+
+$("join").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    me = (await api(room ? `/api/rooms/${encodeURIComponent(room)}/join` : "/api/rooms", { name: $("name").value })).token;
+    localStorage.setItem(KEY, me);
+    location.href = "/";
+  } catch (err) { $("joinError").textContent = err.message; }
+};
+$("sample").onclick = async () => {
+  try {
+    const { players } = await api("/api/sample", {});
+    $("sample").hidden = true;
+    $("sampleLinks").hidden = false;
+    $("sampleLinks").replaceChildren("Open both to see each side: ", ...players.flatMap((p, i) => [i ? " and " : "", el("a", { href: "/#me=" + p.token, target: "_blank", textContent: p.name + "'s view" })]));
+  } catch (err) { $("joinError").textContent = err.message; }
+};
+$("add").onsubmit = async e => {
+  e.preventDefault();
+  if (await act("/api/tasks", { title: $("title").value, amount: $("amount").value, deadline: $("deadline").value, effort: +$("effort").value, check_by: $("check").value, shared: $("shared").checked })) {
+    e.target.reset(); setStatus("Task added.");
+  }
+};
+$("copy").onclick = () => navigator.clipboard.writeText($("link").textContent).then(() => $("copy").textContent = "Copied", () => setStatus("Couldn't copy. Select the link instead."));
+window.onhashchange = () => location.reload();
+const poll = () => { if (me && !document.hidden) refresh().catch(() => {}); };
+setInterval(poll, 3000);
+document.addEventListener("visibilitychange", poll);
+me ? open() : showJoin();
+
+/* ---------- Voice ---------- */
+
+const ACTIONS = {
+  add_task: args => api("/api/tasks", args),
+  finish_task: ({ task_id, ...rest }) => api(`/api/tasks/${Number(task_id)}/finish`, rest),
+  send_challenge: args => api("/api/challenges", args),
+};
+
+function toBase64(int16) {
+  return btoa(String.fromCharCode(...new Uint8Array(int16.buffer)));
+}
+
+function play(base64) {
+  const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const pcm = new Int16Array(bytes.buffer);
+  const buffer = ctx.createBuffer(1, pcm.length, 24000);
+  buffer.getChannelData(0).set(Float32Array.from(pcm, v => v / 32768));
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  playAt = Math.max(playAt, ctx.currentTime);
+  src.start(playAt);
+  playAt += buffer.duration;
+  playing.add(src);
+  src.onended = () => playing.delete(src);
+}
+
+function stopPlayback() {
+  playing.forEach(s => s.stop());
+  playing.clear();
+  playAt = 0;
+}
+
+function addText(who, text) {
+  if (line?.who !== who) {
+    line = { who, p: el("p", {}, el("strong", { textContent: who + ": " })) };
+    $("log").append(line.p);
+  }
+  line.p.append(text);
+}
+
+async function runActions(calls, socket) {
+  const functionResponses = [];
+  for (const f of calls) {
+    let response;
+    try { response = ACTIONS[f.name] ? await ACTIONS[f.name](f.args) : { error: "Unknown action." }; }
+    catch (e) { response = { error: e.message }; }
+    functionResponses.push({ id: f.id, name: f.name, response });
+  }
+  if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ toolResponse: { functionResponses } }));
+  refresh().catch(() => {});
+}
+
+function onMessage(m, socket) {
+  if (m.setupComplete) {
+    setStatus("Listening. Go ahead and speak.");
+    $("talk").disabled = false;
+    $("talk").textContent = "Stop";
+  }
+  const c = m.serverContent;
+  if (c?.interrupted) stopPlayback();
+  if (c?.inputTranscription?.text) addText("You", c.inputTranscription.text);
+  if (c?.outputTranscription?.text) addText("Agent", c.outputTranscription.text);
+  for (const part of c?.modelTurn?.parts ?? []) if (part.inlineData) play(part.inlineData.data);
+  if (m.toolCall) runActions(m.toolCall.functionCalls, socket);
+}
+
+function stop(message) {
+  if (ws) { ws.onclose = ws.onmessage = null; ws.close(); }
+  stream?.getTracks().forEach(t => t.stop());
+  playing.clear();
+  ctx?.close();
+  ws = ctx = stream = line = undefined;
+  playAt = 0;
+  $("talk").disabled = false;
+  $("talk").textContent = "Start talking";
+  setStatus(message);
+}
+
+async function start() {
+  $("talk").disabled = true;
+  $("log").replaceChildren();
+  setStatus("Connecting…");
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    ctx = new AudioContext();
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+    const { token, model } = await api("/token", {});
+    const socket = ws = new WebSocket(WS_URL + token);
+    socket.binaryType = "arraybuffer";
+    socket.onopen = () => socket.send(JSON.stringify({ setup: { model: "models/" + model } }));
+    socket.onclose = e => stop(/quota/i.test(e.reason) ? "Gemini's free limit is used up for now. Try again later, or add and finish tasks by typing." : "Call ended. " + (e.reason || "Press Start talking to go again."));
+    let ready = false;
+    socket.onmessage = e => {
+      const m = JSON.parse(typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data));
+      if (m.setupComplete) ready = true;
+      onMessage(m, socket);
+    };
+    const mic = new AudioWorkletNode(ctx, "mic"), rate = ctx.sampleRate;
+    mic.port.onmessage = e => {
+      if (ready && socket.readyState === WebSocket.OPEN)
+        socket.send(JSON.stringify({ realtimeInput: { audio: { data: toBase64(e.data), mimeType: `audio/pcm;rate=${rate}` } } }));
+    };
+    ctx.createMediaStreamSource(stream).connect(mic);
+  } catch (e) {
+    stop(e.name === "NotAllowedError" ? "Microphone blocked. Allow it in the browser's address bar, then try again."
+      : e.name === "NotFoundError" ? "No microphone found. Connect one and try again."
+      : e.message);
+  }
+}
+
+$("talk").onclick = () => ws ? stop("Call ended.") : start();
+</script>
+<script>
+$("talk").onclick = () => $("status").replaceChildren("Voice isn't available in this preview. ", el("a", { href: "https://github.com/varad-padhye", textContent: "Contact Varad Padhye" }), " to try the full version.");
+</script>
+</body>
+</html>
